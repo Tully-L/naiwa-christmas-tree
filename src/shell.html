@@ -11,6 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#03050b;color:#fff;fon
 .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .btn:hover{color:#fff;background:rgba(255,255,255,.08)}
 .btn.on{color:#1a1205;background:linear-gradient(180deg,#ffd77a,#f0a830);box-shadow:0 0 14px rgba(255,190,70,.55)}
+#musicBtn.on{background:transparent;box-shadow:none;color:#ffd27a}#musicBtn .off{display:none}#musicBtn:not(.on) .off{display:inline}
 .sep{width:1px;height:22px;background:rgba(255,255,255,.14);margin:0 4px;flex:none}
 .dot{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;flex:none;box-sizing:content-box;background-clip:padding-box;transition:transform .2s,border-color .2s}
 .dot.on{border-color:rgba(255,255,255,.9);transform:scale(1.12)}
@@ -63,6 +64,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#03050b;color:#fff;fon
  <button class="dot" data-theme="pink" aria-label="粉色"></button>
  <span class="sep"></span>
  <button class="sw on" id="rotBtn" title="自动旋转" aria-label="自动旋转"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg><span class="track"></span></button>
+ <span class="sep"></span>
+ <button class="btn on" id="musicBtn" title="音乐" aria-label="音乐"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="off" d="M3 3l18 18"/></svg></button>
 </div>
 <script>window.FROGS=__FROGS__;</script>
 <script>__BUNDLE__</script>

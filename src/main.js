@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { initAudio, setMusic, ding, chime, tap, audioState } from './audio.js';
 
 // ---------- basics ----------
 const T0 = performance.now();
@@ -604,7 +605,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => { downX = e.clientX; 
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8 || performance.now() - downT > 500) return;
   const hit = pickAt(e.clientX, e.clientY);
-  if (hit && hit.star) fireworks(); else if (hit) hop(hit.frog);
+  if (hit && hit.star) { fireworks(); chime(); } else if (hit) { hop(hit.frog); ding(); }
 });
 renderer.domElement.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return;
@@ -639,6 +640,11 @@ document.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('cli
 }));
 const rotBtn = document.getElementById('rotBtn');
 rotBtn.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; rotBtn.classList.toggle('on', controls.autoRotate); });
+// sound: song starts on the first tap; music button toggles it
+const musicBtn = document.getElementById('musicBtn');
+initAudio('#musicBtn');
+musicBtn.addEventListener('click', () => { const on = !audioState().playing; setMusic(on); musicBtn.classList.toggle('on', on); });
+document.addEventListener('click', (e) => { const btn = e.target.closest && e.target.closest('button'); if (btn && btn !== musicBtn) tap(); });
 // ---------- interactive: custom shapes (text / drawing), push, hop ----------
 const allItems = () => { const a = frogs.map((f) => f.userData); instGroups.forEach((g) => a.push(...g.items)); return a; };
 allItems().forEach((it) => { it.custA = it.tree.slice(); it.custB = it.tree.slice(); it.s_custA = it.s_tree; it.s_custB = it.s_tree; it.dim_custA = 0; it.dim_custB = 0; });
@@ -974,7 +980,7 @@ drawCv.addEventListener('pointerup', endStroke); drawCv.addEventListener('pointe
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { exitDraw(); toggleSpell(false); } });
 addEventListener('resize', () => { if (drawOn) { sizeDraw(); paintStroke(); } });
 
-window.__tree = { setMode, fireworks, controls, camera, starRoot, show: () => SHOW, mode: () => modeTo, spellText, drawPath, hop, pushAt, pickAt, frogs, frogScreen: (i) => { world.updateMatrixWorld(); _w.copy(frogs[i].position).applyMatrix4(world.matrixWorld).project(camera); return [(_w.x + 1) * 0.5 * innerWidth, (1 - _w.y) * 0.5 * innerHeight]; } };
+window.__tree = { audio: audioState, setMode, fireworks, controls, camera, starRoot, show: () => SHOW, mode: () => modeTo, spellText, drawPath, hop, pushAt, pickAt, frogs, frogScreen: (i) => { world.updateMatrixWorld(); _w.copy(frogs[i].position).applyMatrix4(world.matrixWorld).project(camera); return [(_w.x + 1) * 0.5 * innerWidth, (1 - _w.y) * 0.5 * innerHeight]; } };
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();

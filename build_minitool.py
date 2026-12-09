@@ -17,9 +17,13 @@ src = open('src/main.js').read()
 dpr_old = 'Math.min(window.devicePixelRatio || 1, 2)'
 assert dpr_old in src, 'DPR line changed in src/main.js'
 src = src.replace(dpr_old, 'Math.min(window.devicePixelRatio || 1, 1.5)')
-r = subprocess.run(['./node_modules/.bin/esbuild', '--bundle', '--minify', '--format=iife', '--target=es2017,chrome61',
-                    '--legal-comments=none', '--sourcefile=main.js', '--outfile=' + OUT + '/app.js'],
-                   input=src, capture_output=True, text=True)
+tmp = 'src/.main_minitool.js'  # next to main.js so its relative imports resolve
+open(tmp, 'w').write(src)
+try:
+    r = subprocess.run(['./node_modules/.bin/esbuild', tmp, '--bundle', '--minify', '--format=iife', '--target=es2017,chrome61',
+                        '--legal-comments=none', '--outfile=' + OUT + '/app.js'], capture_output=True, text=True)
+finally:
+    os.remove(tmp)
 print(r.stdout, r.stderr); assert r.returncode == 0
 
 # 2) images as files
