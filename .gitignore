@@ -5,3 +5,5 @@ qa_shots/
 .DS_Store
 .netlify/
 test_shots/
+dist_minitool/
+naiwa-minitool.zip
