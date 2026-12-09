@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>我们复合好吗</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#03050b;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:14px;letter-spacing:2px}
+.bar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:rgba(14,18,30,.55);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 8px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);max-width:calc(100vw - 20px);box-sizing:border-box}
+.btn{width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .25s,color .25s,box-shadow .25s;flex:none}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+.btn.on{color:#1a1205;background:linear-gradient(180deg,#ffd77a,#f0a830);box-shadow:0 0 14px rgba(255,190,70,.55)}
+.sep{width:1px;height:22px;background:rgba(255,255,255,.14);margin:0 4px;flex:none}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;flex:none;box-sizing:content-box;background-clip:padding-box;transition:transform .2s,border-color .2s}
+.dot.on{border-color:rgba(255,255,255,.9);transform:scale(1.12)}
+.dot[data-theme=gold]{background:#ffc04d}.dot[data-theme=green]{background:#36e08f}.dot[data-theme=red]{background:#ff4d5e}.dot[data-theme=pink]{background:#ff7cc6}
+.sw{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:rgba(255,255,255,.72);cursor:pointer;padding:0 4px 0 2px;height:38px;flex:none}
+.sw svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sw .track{width:34px;height:20px;border-radius:10px;background:rgba(255,255,255,.18);position:relative;transition:background .25s}
+.sw .track:after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .25s}
+.sw.on{color:#ffd27a}.sw.on .track{background:linear-gradient(90deg,#f0a830,#ffd77a)}.sw.on .track:after{transform:translateX(14px)}
+#modeLabel{position:fixed;left:18px;bottom:calc(76px + env(safe-area-inset-bottom));padding:6px 12px;border-radius:999px;font-size:13px;letter-spacing:1px;background:rgba(14,18,30,.55);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s;pointer-events:none}
+#modeLabel.show{opacity:1;transform:none}
+@media (max-width:420px){.btn{width:34px;height:34px}.dot{width:17px;height:17px}.bar{gap:4px;padding:6px 8px}.sw .track{width:30px}.sw.on .track:after{transform:translateX(10px)}}
+
+.play{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:5px;border-radius:999px;background:rgba(14,18,30,.55);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 8px 30px rgba(0,0,0,.45);z-index:5}
+.pbtn{display:flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 9px;border-radius:999px;border:0;background:transparent;color:rgba(255,255,255,.8);font:inherit;font-size:13px;letter-spacing:1px;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.pbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pbtn:hover{color:#fff;background:rgba(255,255,255,.08)}
+.pbtn.on{color:#1a1205;background:linear-gradient(180deg,#ffd77a,#f0a830);box-shadow:0 0 14px rgba(255,190,70,.55)}
+#spellPanel{position:fixed;left:50%;bottom:calc(128px + env(safe-area-inset-bottom));transform:translate(-50%,10px);display:flex;gap:8px;align-items:center;padding:8px;border-radius:16px;background:rgba(14,18,30,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 34px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:6;max-width:calc(100vw - 28px);box-sizing:border-box}
+#spellPanel.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#spellInput{width:200px;max-width:52vw;height:38px;line-height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px;letter-spacing:2px;outline:none;user-select:text;-webkit-user-select:text;box-sizing:border-box}
+#spellInput:focus{border-color:rgba(255,210,122,.7)}
+#spellGo{height:38px;padding:0 16px;flex:none;white-space:nowrap;border-radius:10px;border:0;background:linear-gradient(180deg,#ffd77a,#f0a830);color:#1a1205;font:inherit;font-size:14px;font-weight:600;letter-spacing:2px;cursor:pointer}
+.spellTip b{font-weight:500;color:rgba(255,255,255,.75);margin-left:4px}.spellTip b.full{color:#ffb347}.spellTip{position:absolute;left:12px;top:-22px;font-size:12px;color:rgba(255,255,255,.55);letter-spacing:1px;white-space:nowrap}
+#drawCv{position:fixed;inset:0;display:none;z-index:4;touch-action:none;cursor:crosshair;transition:opacity .8s}
+#drawCv.show{display:block}#drawCv.fade{opacity:0;pointer-events:none}
+#drawUi{position:fixed;left:50%;top:calc(22px + env(safe-area-inset-top));transform:translate(-50%,-8px);display:flex;align-items:center;gap:10px;padding:7px 8px 7px 16px;border-radius:999px;background:rgba(14,18,30,.7);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:14px;letter-spacing:2px;color:#ffe3a6;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:7;white-space:nowrap}
+#drawUi.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#drawClose{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#drawClose svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (max-width:420px){.play{right:10px}.pbtn{height:32px;padding:0 10px 0 8px;font-size:12px}#modeLabel{bottom:calc(122px + env(safe-area-inset-bottom))}}
+</style></head><body>
+<div id="stage"></div><div id="loading">正在点亮……</div>
+<div id="modeLabel"></div>
+<canvas id="drawCv"></canvas>
+<div id="drawUi"><span>在屏幕上画一笔</span><button id="drawClose" aria-label="退出画画" title="退出（Esc）"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+<div id="spellPanel"><span class="spellTip">最多 8 个字 <b id="spellCount">0/8</b></span><input id="spellInput" type="text" placeholder="想让奶蛙拼什么" autocomplete="off" enterkeyhint="done"><button id="spellGo">拼字</button></div>
+<div class="play">
+ <button class="pbtn" id="spellBtn" title="拼字" aria-label="拼字"><svg viewBox="0 0 24 24"><path d="M4 19L10 5h1l6 14"/><path d="M6.6 14h7.8"/><path d="M19 9v10"/></svg>拼字</button>
+ <button class="pbtn" id="drawBtn" title="画画" aria-label="画画"><svg viewBox="0 0 24 24"><path d="M4 20c2-1 3.5-1 5-3L18.5 7.5a2.1 2.1 0 0 0-3-3L6 14c-2 1.5-2 3-2 6z"/><path d="M14 6l4 4"/></svg>画画</button>
+</div>
+<div class="bar">
+ <button class="btn on" data-mode="tree" title="圣诞树" aria-label="圣诞树"><svg viewBox="0 0 24 24"><path d="M12 3l-5 6h3l-4 5h3.5L5 18h14l-4.5-4H18l-4-5h3z"/><path d="M12 18v3"/></svg></button>
+ <button class="btn" data-mode="heart" title="爱心" aria-label="爱心"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+ <button class="btn" data-mode="explode" title="散开" aria-label="散开"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button>
+ <span class="sep"></span>
+ <button class="dot on" data-theme="gold" aria-label="金色"></button>
+ <button class="dot" data-theme="green" aria-label="绿色"></button>
+ <button class="dot" data-theme="red" aria-label="红色"></button>
+ <button class="dot" data-theme="pink" aria-label="粉色"></button>
+ <span class="sep"></span>
+ <button class="sw on" id="rotBtn" title="自动旋转" aria-label="自动旋转"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg><span class="track"></span></button>
+</div>
+<script>window.FROGS=__FROGS__;</script>
+<script>__BUNDLE__</script>
+</body></html>

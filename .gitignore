@@ -1,0 +1,7 @@
+node_modules/
+*_shots/
+dev_shots/
+qa_shots/
+.DS_Store
+.netlify/
+test_shots/
